@@ -71,7 +71,7 @@ pub fn decode(bytes: &[u8]) -> Result<Vec<Function>, &'static str> {
         }
         functions.push(Function { parameters, locals, instructions });
     }
-    if !src.as_slice().is_empty() { return Err("trailing"); }
+    if src.next().is_some() { return Err("trailing"); }
     Ok(functions)
 }
 
