@@ -2,3 +2,6 @@
 name = "atto-assembly"
 version = "0.0.1"
 edition = "2021"
+
+[dependencies]
+atto-assembly-validator = { git = "https://github.com/atto-lang/atto-assembly-validator.rs", rev = "caf4d0374016e276fbc42d707b8a204023e0bcf3" }
