@@ -1,10 +1,14 @@
 #![forbid(unsafe_code)]
 #[derive(Clone, Copy, Debug)]
-pub enum Op { Const(i32), Add, Return }
+pub enum Op { Const(i32), Add, Sub, Mul, And, Or, Xor, Return }
 pub fn encode(ops: &[Op]) -> Result<Vec<u8>, &'static str> {
-    let mut out = b"ATAB\0".to_vec();
+    encode_version(0, ops)
+}
+pub fn encode_version(version: u8, ops: &[Op]) -> Result<Vec<u8>, &'static str> {
+    if version > 1 { return Err("version"); }
+    let mut out = b"ATAB".to_vec(); out.push(version);
     for op in ops {
-        match op { Op::Const(n) => { out.push(1); out.extend(n.to_le_bytes()); }, Op::Add => out.push(2), Op::Return => out.push(255) }
+        match op { Op::Const(n) => { out.push(1); out.extend(n.to_le_bytes()); }, Op::Add => out.push(2), Op::Sub if version == 1 => out.push(3), Op::Mul if version == 1 => out.push(4), Op::And if version == 1 => out.push(5), Op::Or if version == 1 => out.push(6), Op::Xor if version == 1 => out.push(7), Op::Return => out.push(255), _ => return Err("opcode/version") }
         if out.len() > 65536 { return Err("size"); }
     }
     Ok(out)
