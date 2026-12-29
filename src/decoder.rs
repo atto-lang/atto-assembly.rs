@@ -1,7 +1,7 @@
 use super::Op;
-/// Structural decoding plus v0 stack validation. Does not execute instructions.
+/// Structural decoding plus versioned stack validation. Does not execute instructions.
 pub fn decode(bytes: &[u8]) -> Result<Vec<Op>, &'static str> {
-    if bytes.len() > 65536 || !bytes.starts_with(b"ATAB") || !matches!(bytes.get(4), Some(0 | 1)) { return Err("header or size"); }
+    if bytes.len() > 65536 || !bytes.starts_with(b"ATAB") || !matches!(bytes.get(4), Some(0..=2)) { return Err("header or size"); }
     let mut pos = 5;
     let mut depth = 0usize;
     let mut ops = Vec::new();
@@ -15,9 +15,9 @@ pub fn decode(bytes: &[u8]) -> Result<Vec<Op>, &'static str> {
                 if depth > 256 { return Err("stack limit"); }
                 ops.push(Op::Const(n));
             }
-            2..=7 if opcode == 2 || bytes[4] == 1 => {
+            2..=26 if opcode <= [2,7,26][bytes[4] as usize] => {
                 if depth < 2 { return Err("underflow"); }
-                depth -= 1; ops.push(match opcode { 2 => Op::Add, 3 => Op::Sub, 4 => Op::Mul, 5 => Op::And, 6 => Op::Or, 7 => Op::Xor, _ => return Err("opcode") });
+                depth -= 1; ops.push(super::BINARY[(opcode-2) as usize]);
             }
             255 => {
                 if depth != 1 || pos != bytes.len() { return Err("invalid return"); }
