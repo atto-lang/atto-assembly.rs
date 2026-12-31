@@ -51,3 +51,5 @@ fn wire_compatibility() {
         assert!(encode(bad).is_err());
     }
 }
+
+pub mod structured;
